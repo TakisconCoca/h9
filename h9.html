@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fondo Halloween</title>
+<style>
+  :root{
+    --btn-color:#fff;
+  }
+
+  body{
+    margin:0;
+    overflow:hidden;
+    font-family:system-ui, Arial, sans-serif;
+    background:#000;
+  }
+
+  #fondo{
+    position:fixed; inset:0;
+    background: linear-gradient(45deg,#ff7518,#2e003e);
+    background-size:cover;
+    background-position:center;
+    z-index:-3;
+    transition: background 0.6s ease;
+  }
+  #capa-efectos{
+    position:fixed; inset:0;
+    pointer-events:none;
+    z-index:-1;
+  }
+  #overlay{
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0);
+    pointer-events:none;
+    z-index:1;
+    transition: background 0.3s ease;
+  }
+
+  .botones{
+    position:absolute;
+    top:65px;
+    left:0;
+    width:100%;
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    z-index:100;
+  }
+  button{
+    padding:5px 9px; 
+    font-size:12px;
+    border:none; border-radius:10px; cursor:pointer;
+    font-weight:700;
+    color:var(--btn-color);
+    box-shadow:0 3px 5px rgba(0,0,0,.25);
+    transition: transform .1s ease, background .3s ease;
+  }
+  button:hover{ transform: translateY(-2px); }
+  button:active{ transform: translateY(0); }
+  #btn-degradados{ background:#ff7518; }
+  #btn-wallpapers{ background:#6a0dad; }
+  #btn-efectos{ background:#111; }
+  #btn-tema{ background:#008f11; }
+  #btn-frases{ background:#b30000; }
+
+  /* === Contenedor de textos dentro de la barra de escritura === */
+  #cuadro-amarillo{
+    position:fixed;
+    left:50%;
+    bottom:108px;        /* alineado con la zona de escribir del chat */
+    transform:translateX(-54%); /* <-- movido un poco a la izquierda */
+    width:610px;         /* ancho aproximado del área de escribir */
+    height:62px;         /* alto aproximado */
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+    pointer-events:none; /* no bloquea el input del chat */
+  }
+
+  #zona-amarilla{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+    text-align:center;
+    pointer-events:auto;
+    width:100%;
+  }
+
+  #frase-dia{
+    font-size:12px;
+    font-weight:700;
+    color:#ff7518;
+    text-shadow:2px 2px 4px #000;
+    line-height:1;
+  }
+
+  .credit{
+    font-size:12px;
+    color:#ff7518;
+    font-weight:700;
+    letter-spacing:1px;
+    animation:parpadeo 2s linear infinite;
+    line-height:1;
+  }
+  .credit a{
+    color:#ffdf5e;
+    text-decoration:none;
+  }
+  .credit a:hover{ text-decoration:underline; }
+
+  .autor{
+    font-size:11px;
+    color:rgba(255,255,255,0.8);
+    font-weight:500;
+    letter-spacing:1px;
+    line-height:1;
+  }
+
+  @keyframes parpadeo{ 
+    0%,100%{opacity:0.55;} 
+    50%{opacity:1;} 
+  }
+
+  .efx{
+    position:absolute; 
+    bottom:-40px; 
+    animation-name:subir; 
+    animation-timing-function:linear; 
+    animation-fill-mode:forwards;
+  }
+  @keyframes subir{
+    from{ transform:translateY(0); opacity:1;}
+    to{ transform:translateY(-120vh); opacity:1;}
+  }
+
+  /* Responsive para móviles */
+  @media (max-width: 760px){
+    #cuadro-amarillo{
+      width:92vw;
+      height:64px;
+      bottom:96px;
+    }
+    #frase-dia{ font-size:11px; }
+    .credit{ font-size:11px; }
+    .autor{ font-size:10px; }
+  }
+</style>
+</head>
+<body>
+<div id="fondo"></div>
+<div id="overlay"></div>
+<div id="capa-efectos"></div>
+
+<div class="botones">
+  <button id="btn-degradados">DEGRADADOS</button>
+  <button id="btn-wallpapers">WALLPAPERS</button>
+  <button id="btn-efectos">EFECTOS</button>
+  <button id="btn-tema">MODO</button>
+  <button id="btn-frases">FRASES</button>
+</div>
+
+<!-- Textos dentro de la zona de escritura -->
+<div id="cuadro-amarillo">
+  <div id="zona-amarilla">
+    <div id="frase-dia"></div>
+    <div class="credit" id="credit-text">
+      <a href="https://xat.com/wanderful" target="_blank" rel="noopener">XAT.COM/WANDERFUL</a>
+    </div>
+    <div class="autor">Diseño hecho por тaкιѕ™</div>
+  </div>
+</div>
+
+<script>
+/* === Fondo / wallpapers === */
+const fondoEl=document.getElementById('fondo');
+const degradadosDia=[
+  "linear-gradient(45deg,#ff7518,#2e003e)",
+  "linear-gradient(45deg,#b30000,#000)",
+  "linear-gradient(45deg,#ff7518,#6a0dad)",
+  "linear-gradient(45deg,#111,#ff7518)",
+  "linear-gradient(45deg,#6a0dad,#ff7518)",
+  "linear-gradient(45deg,#b30000,#6a0dad)"
+];
+const wallpapers=[
+  "url('https://xatimg.com/image/4UOyJJgPjEIy.png')",
+  "url('https://xatimg.com/image/uKdZ8TQE0Vd9.png')",
+  "url('https://xatimg.com/image/jXe7FUv7EzNI.png')",
+  "url('https://xatimg.com/image/7A8rzvuOJhiU.png')",
+  "url('https://xatimg.com/image/QtTufjdxglzp.png')",
+  "url('https://xatimg.com/image/qrzRTJv8bHxm.png')"
+];
+let usandoDegradados=true;
+let indiceFondo=0;
+function aplicarFondo(){
+  if(usandoDegradados){
+    fondoEl.style.background=degradadosDia[indiceFondo];
+    fondoEl.style.backgroundSize="400% 400%";
+    fondoEl.style.backgroundPosition="center";
+  } else {
+    fondoEl.style.background=wallpapers[indiceFondo];
+    fondoEl.style.backgroundSize="cover";
+    fondoEl.style.backgroundPosition="center";
+  }
+}
+document.getElementById("btn-degradados").addEventListener("click",()=>{
+  usandoDegradados=true;
+  indiceFondo=(indiceFondo+1)%degradadosDia.length;
+  aplicarFondo();
+});
+document.getElementById("btn-wallpapers").addEventListener("click",()=>{
+  usandoDegradados=false;
+  indiceFondo=(indiceFondo+1)%wallpapers.length;
+  aplicarFondo();
+});
+
+/* === Efectos flotantes === */
+const capa=document.getElementById('capa-efectos');
+const efectos=[ ['🎃','👻'],['🕸️','🕷️'],['🦇','🌙'],['🩸','💀'],['🔥','🪦'] ];
+let efectoIndex=-1;
+let efectoInterval;
+function crearEfecto(){
+  efectoIndex=(efectoIndex+1)%(efectos.length+1);
+  capa.innerHTML="";
+  clearInterval(efectoInterval);
+  if(efectoIndex<efectos.length){
+    const tipo=efectos[efectoIndex];
+    document.getElementById('btn-efectos').textContent="Efectos: "+tipo.join('');
+    efectoInterval=setInterval(()=>{
+      const e=document.createElement('div');
+      e.className='efx';
+      e.textContent=tipo[Math.floor(Math.random()*tipo.length)];
+      e.style.left=Math.random()*100+'vw';
+      e.style.fontSize=(20+Math.random()*30)+'px';
+      e.style.animationDuration=(7+Math.random()*4)+'s';
+      capa.appendChild(e);
+    },180); 
+  } else {
+    document.getElementById('btn-efectos').textContent="EFECTOS";
+  }
+}
+document.getElementById("btn-efectos").addEventListener("click",crearEfecto);
+
+/* === Oscurecer (modo) === */
+const overlay=document.getElementById("overlay");
+let nivel=0;
+document.getElementById("btn-tema").addEventListener("click",()=>{
+  nivel=(nivel+0.2 <= 1)? nivel+0.2:0;
+  overlay.style.background=`rgba(0,0,0,${nivel})`;
+  document.getElementById("btn-tema").textContent=`MODO ${Math.round(nivel*100)}%`;
+});
+
+/* === Frases === */
+const frases=[
+  "Siento que me miran 👁️",
+  "La sangre nunca miente 🩸",
+  "No respires... 👻",
+  "El silencio grita 💀",
+  "Algo camina detrás de ti 🦇",
+  "La oscuridad te llama 🌑",
+  "Corre... si puedes 🕸️",
+  "El miedo es real 🔪",
+  "Se oyen pasos... ⚰️"
+];
+let indiceFrase=0;
+const fraseEl=document.getElementById('frase-dia');
+function mostrarFrase(){
+  fraseEl.textContent=frases[indiceFrase];
+  indiceFrase=(indiceFrase+1)%frases.length;
+}
+document.getElementById("btn-frases").addEventListener("click",mostrarFrase);
+
+/* Inicial */
+aplicarFondo();
+mostrarFrase();
+crearEfecto();
+</script>
+</body>
+</html>
